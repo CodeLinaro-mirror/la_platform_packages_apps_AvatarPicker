@@ -19,7 +19,7 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
   <string name="app_name">Avatar Picker</string>
   <!-- Title for a screen allowing the user to choose a profile picture. [CHAR LIMIT=NONE] -->
-  <string name="avatar_picker_title">Choose a profile picture</string>
+  <string name="avatar_picker_title">Choose a picture</string>
 
   <!-- An option in a photo selection dialog to take a new photo [CHAR LIMIT=50] -->
   <string name="user_image_take_photo">Take a photo</string>
@@ -39,6 +39,6 @@
   <!-- Button label for generic Done action, to be pressed when an action has been completed [CHAR LIMIT=20] -->
   <string name="done">Done</string>
   <!-- Name of file to hold result of bitmap which is exposed to settings app -->
-  <string name="result_file_name">temp</string>
+  <string name="result_file_name" translatable="false">temp</string>
 
 </resources>
