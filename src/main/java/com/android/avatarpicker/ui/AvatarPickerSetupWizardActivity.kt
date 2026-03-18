@@ -22,6 +22,7 @@ import kotlin.collections.map
 import android.os.Bundle
 import android.util.DisplayMetrics
 import android.view.View
+import android.widget.ScrollView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -62,6 +63,9 @@ class AvatarPickerSetupWizardActivity : AppCompatActivity() {
         layout.setIcon(getDrawable(R.drawable.ic_account_suw))
         layout.setHeaderText(R.string.avatar_picker_title)
         layout.setDescriptionText(R.string.avatar_picker_description)
+
+        val scrollView = layout.findViewById<ScrollView>(com.google.android.setupdesign.R.id.sud_scroll_view)
+        scrollView?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
 
         val mixin: FooterBarMixin = layout.getMixin(FooterBarMixin::class.java)
 
