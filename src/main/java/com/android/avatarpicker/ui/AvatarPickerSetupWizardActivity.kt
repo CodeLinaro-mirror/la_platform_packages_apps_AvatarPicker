@@ -49,6 +49,7 @@ import com.google.android.setupcompat.template.FooterButton.ButtonType
 import com.google.android.setupdesign.GlifLayout
 import com.google.android.setupdesign.util.ThemeHelper
 import androidx.compose.foundation.layout.heightIn
+import com.android.avatarpicker.ui.theme.AvatarPickerTheme
 
 class AvatarPickerSetupWizardActivity : AppCompatActivity() {
 
@@ -109,22 +110,24 @@ class AvatarPickerSetupWizardActivity : AppCompatActivity() {
         val display = resources.displayMetrics
         val defaultDensity =
             DisplayMetrics.DENSITY_DEVICE_STABLE.toFloat() / DisplayMetrics.DENSITY_DEFAULT.toFloat()
-        val columns = (4 * defaultDensity / display.density).toInt()
+        val columns = (5 * defaultDensity / display.density).toInt()
 
         composeView.setContent {
-            val currentResult by activityViewModel.resultHandler.uiState.collectAsState()
-            primaryButton.isEnabled = currentResult is UiState.Success<*>
+            AvatarPickerTheme {
+                val currentResult by activityViewModel.resultHandler.uiState.collectAsState()
+                primaryButton.isEnabled = currentResult is UiState.Success<*>
 
-            LazyVerticalGrid(
-                modifier = Modifier
-                    .heightIn(max = 1500.dp)
-                    .padding(top = 0.dp, start = 24.dp, end = 24.dp),
-                columns = GridCells.Fixed(columns),
-                horizontalArrangement = Arrangement.spacedBy(24.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp),
-                contentPadding = PaddingValues(bottom = 24.dp),
-            ) {
-                DetailsList(activityViewModel.detailsViewModel, itemViewComposer, columns)
+                LazyVerticalGrid(
+                    modifier = Modifier
+                        .heightIn(max = 5000.dp)
+                        .padding(top = 0.dp, start = 24.dp, end = 24.dp),
+                    columns = GridCells.Fixed(columns),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                ) {
+                    DetailsList(activityViewModel.detailsViewModel, itemViewComposer, columns)
+                }
             }
         }
     }
