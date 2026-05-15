@@ -17,23 +17,32 @@
 package com.android.avatarpicker.ui.details.items
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.android.avatarpicker.domain.applySelectable
+import com.android.avatarpicker.domain.applyFocusable
 
 @Composable
 fun ColoredIconWithDescription(
     viewModel: ResourceViewModel, select: () -> Unit
 ) {
     val isSelected: Boolean by viewModel.isSelected.collectAsState()
+    val interactionSource = remember { MutableInteractionSource() }
     Image(painter = painterResource(id = viewModel.drawableId),
         contentDescription = stringResource(id = viewModel.descriptionId),
         colorFilter = viewModel.color?.let { ColorFilter.tint(color = Color(it)) },
         modifier = GetDefaultIconModifier()
-            .applySelectable(isSelected, select))
+            .applySelectable(
+                isSelected = isSelected,
+                interactionSource = interactionSource,
+                select = select
+            )
+            .applyFocusable(interactionSource = interactionSource))
 }
