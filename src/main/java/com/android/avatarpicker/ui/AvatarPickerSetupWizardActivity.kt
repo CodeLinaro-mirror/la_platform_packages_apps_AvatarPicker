@@ -22,6 +22,7 @@ import kotlin.collections.map
 import android.os.Bundle
 import android.util.DisplayMetrics
 import android.view.View
+import android.widget.ScrollView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -47,6 +48,8 @@ import com.google.android.setupcompat.template.FooterButton
 import com.google.android.setupcompat.template.FooterButton.ButtonType
 import com.google.android.setupdesign.GlifLayout
 import com.google.android.setupdesign.util.ThemeHelper
+import androidx.compose.foundation.layout.heightIn
+import com.android.avatarpicker.ui.theme.AvatarPickerTheme
 
 class AvatarPickerSetupWizardActivity : AppCompatActivity() {
 
@@ -62,6 +65,9 @@ class AvatarPickerSetupWizardActivity : AppCompatActivity() {
         layout.setHeaderText(R.string.avatar_picker_title)
         layout.setDescriptionText(R.string.avatar_picker_description)
 
+        val scrollView = layout.findViewById<ScrollView>(com.google.android.setupdesign.R.id.sud_scroll_view)
+        scrollView?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+
         val mixin: FooterBarMixin = layout.getMixin(FooterBarMixin::class.java)
 
         val primaryButton: FooterButton = FooterButton.Builder(this)
@@ -73,8 +79,7 @@ class AvatarPickerSetupWizardActivity : AppCompatActivity() {
         primaryButton.isEnabled = false
         mixin.setPrimaryButton(primaryButton)
 
-        // Filter PHOTO_PICKER from the getGroupedSelectableItems
-        // Todo(b431729208) Move the Filter of Photo Picker to dedicated class
+        // Filter PHOTO_PICKER & CAMERA from the getGroupedSelectableItems
         activityViewModel = (application as AvatarProviderApp).let { app ->
             val originalUseCase = app.getGroupedSelectableItems(intent)
             val resultHandler = app.getResultHandler()
@@ -84,7 +89,9 @@ class AvatarPickerSetupWizardActivity : AppCompatActivity() {
                     val originalGroupedItems = originalUseCase()
 
                     return originalGroupedItems.map { group ->
-                        group.filter { item -> item.typeId != PHOTO_PICKER }
+                        group.filter {
+                            item -> (item.typeId != PHOTO_PICKER) && (item.typeId != CAMERA)
+                        }
                     }
                 }
 
@@ -103,29 +110,24 @@ class AvatarPickerSetupWizardActivity : AppCompatActivity() {
         val display = resources.displayMetrics
         val defaultDensity =
             DisplayMetrics.DENSITY_DEVICE_STABLE.toFloat() / DisplayMetrics.DENSITY_DEFAULT.toFloat()
-        val columns = (4 * defaultDensity / display.density).toInt()
+        val columns = (5 * defaultDensity / display.density).toInt()
 
         composeView.setContent {
-            val currentResult by activityViewModel.resultHandler.uiState.collectAsState()
-            primaryButton.isEnabled = currentResult is UiState.Success<*>
+            AvatarPickerTheme {
+                val currentResult by activityViewModel.resultHandler.uiState.collectAsState()
+                primaryButton.isEnabled = currentResult is UiState.Success<*>
 
-            // Handle selections that trigger another activity immediately
-            activityViewModel.resultHandler.getSelected()?.typeId?.let { typeId ->
-                if (typeId == CAMERA) {
-                    setResultAndFinish(activityViewModel.resultHandler)
+                LazyVerticalGrid(
+                    modifier = Modifier
+                        .heightIn(max = 5000.dp)
+                        .padding(top = 0.dp, start = 24.dp, end = 24.dp),
+                    columns = GridCells.Fixed(columns),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                    contentPadding = PaddingValues(bottom = 24.dp),
+                ) {
+                    DetailsList(activityViewModel.detailsViewModel, itemViewComposer, columns)
                 }
-            }
-
-            LazyVerticalGrid(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .padding(top = 0.dp, start = 24.dp, end = 24.dp),
-                columns = GridCells.Fixed(columns),
-                horizontalArrangement = Arrangement.spacedBy(24.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp),
-                contentPadding = PaddingValues(bottom = 24.dp),
-            ) {
-                DetailsList(activityViewModel.detailsViewModel, itemViewComposer, columns)
             }
         }
     }

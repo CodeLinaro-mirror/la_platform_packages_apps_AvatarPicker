@@ -59,6 +59,11 @@ class AvatarPickerActivity : ComponentActivity() {
         }
         val itemViewComposer = (application as AvatarProviderApp).getItemViewComposer()
 
+        // Only reset UI state on initial creation, not on recreations (e.g., configuration change)
+        if (savedInstanceState == null) {
+            activityViewModel.resultHandler.unselect()
+        }
+
         setContent {
             AvatarPickerTheme {
                 val windowSize = calculateWindowSizeClass(this)

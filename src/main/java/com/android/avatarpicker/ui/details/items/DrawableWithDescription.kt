@@ -17,12 +17,15 @@
 package com.android.avatarpicker.ui.details.items
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.android.avatarpicker.domain.applySelectable
+import com.android.avatarpicker.domain.applyFocusable
 
 @Composable
 fun DrawableWithDescription(
@@ -30,8 +33,14 @@ fun DrawableWithDescription(
 ) {
     val painter = painterResource(id = viewModel.drawableId)
     val isSelected: Boolean by viewModel.isSelected.collectAsState()
+    val interactionSource = remember { MutableInteractionSource() }
     Image(painter = painter,
         contentDescription = stringResource(id = viewModel.descriptionId),
         modifier = GetDefaultImageModifier()
-            .applySelectable(isSelected, select))
+            .applySelectable(
+                isSelected = isSelected,
+                interactionSource = interactionSource,
+                select = select
+            )
+            .applyFocusable(interactionSource = interactionSource))
 }
