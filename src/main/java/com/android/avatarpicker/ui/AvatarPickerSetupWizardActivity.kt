@@ -37,6 +37,8 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
 import com.android.avatarpicker.AvatarProviderApp
 import com.android.avatarpicker.R
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.android.avatarpicker.domain.CAMERA
 import com.android.avatarpicker.domain.GroupedSelectableItemsUseCase
 import com.android.avatarpicker.domain.PHOTO_PICKER
@@ -46,6 +48,7 @@ import com.android.avatarpicker.ui.details.items.SelectableType
 import com.google.android.setupcompat.template.FooterBarMixin
 import com.google.android.setupcompat.template.FooterButton
 import com.google.android.setupcompat.template.FooterButton.ButtonType
+import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper
 import com.google.android.setupdesign.GlifLayout
 import com.google.android.setupdesign.util.ThemeHelper
 import androidx.compose.foundation.layout.heightIn
@@ -128,6 +131,17 @@ class AvatarPickerSetupWizardActivity : AppCompatActivity() {
                 ) {
                     DetailsList(activityViewModel.detailsViewModel, itemViewComposer, columns)
                 }
+            }
+        }
+
+        // TODO(b/523269385) : use StatusBarMixin for the StatusBars
+        if (PartnerConfigHelper.shouldApplyModalDialog(this)) {
+            // When modal dialog is used, we assume a dark wallpaper.
+            // Therefore, force the status and navigation bars to have a light appearance.
+            window.decorView.post {
+                val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+                insetsController?.isAppearanceLightStatusBars = false
+                insetsController?.isAppearanceLightNavigationBars = false
             }
         }
     }
