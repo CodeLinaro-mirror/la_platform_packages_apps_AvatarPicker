@@ -21,7 +21,7 @@
     </array>
 
     <!-- Content descriptions for each of the images in the avatar_images array. -->
-    <string-array name="avatar_image_descriptions">
+    <string-array name="avatar_image_descriptions" translatable="false">
     </string-array>
 
     <string-array name="grant_read_uri_permissions_packages">
