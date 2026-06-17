@@ -19,8 +19,6 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-  <string-array name="avatar_image_descriptions">
-  </string-array>
   <string-array name="grant_read_uri_permissions_packages">
     <item msgid="6098340083718667703">"com.android.settings"</item>
     <item msgid="1615842176281400239">"com.android.systemui"</item>

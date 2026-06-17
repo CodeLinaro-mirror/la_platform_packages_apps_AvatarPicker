@@ -128,6 +128,7 @@ class AvatarPickerSetupWizardActivity : AppCompatActivity() {
                     horizontalArrangement = Arrangement.spacedBy(24.dp),
                     verticalArrangement = Arrangement.spacedBy(24.dp),
                     contentPadding = PaddingValues(bottom = 24.dp),
+                    userScrollEnabled = false,
                 ) {
                     DetailsList(activityViewModel.detailsViewModel, itemViewComposer, columns)
                 }
