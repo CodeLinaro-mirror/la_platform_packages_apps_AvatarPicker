@@ -24,6 +24,7 @@ import android.util.DisplayMetrics
 import android.view.View
 import android.widget.ScrollView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -32,6 +33,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
@@ -110,27 +112,29 @@ class AvatarPickerSetupWizardActivity : AppCompatActivity() {
 
         val composeView = findViewById<ComposeView>(R.id.my_compose_view)
 
-        val display = resources.displayMetrics
-        val defaultDensity =
-            DisplayMetrics.DENSITY_DEVICE_STABLE.toFloat() / DisplayMetrics.DENSITY_DEFAULT.toFloat()
-        val columns = (5 * defaultDensity / display.density).toInt()
-
         composeView.setContent {
             AvatarPickerTheme {
                 val currentResult by activityViewModel.resultHandler.uiState.collectAsState()
                 primaryButton.isEnabled = currentResult is UiState.Success<*>
 
-                LazyVerticalGrid(
-                    modifier = Modifier
-                        .heightIn(max = 5000.dp)
-                        .padding(top = 0.dp, start = 24.dp, end = 24.dp),
-                    columns = GridCells.Fixed(columns),
-                    horizontalArrangement = Arrangement.spacedBy(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(24.dp),
-                    contentPadding = PaddingValues(bottom = 24.dp),
-                    userScrollEnabled = false,
-                ) {
-                    DetailsList(activityViewModel.detailsViewModel, itemViewComposer, columns)
+                BoxWithConstraints {
+                    val itemSize = 110.dp
+                    val columns = ((maxWidth - 48.dp) / (itemSize))
+                        .toInt()
+                        .coerceAtLeast(1)
+
+                    LazyVerticalGrid(
+                        modifier = Modifier
+                            .heightIn(max = 5000.dp)
+                            .padding(top = 0.dp, start = 24.dp, end = 24.dp),
+                        columns = GridCells.FixedSize(itemSize),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalArrangement = Arrangement.spacedBy(24.dp),
+                        contentPadding = PaddingValues(bottom = 24.dp),
+                        userScrollEnabled = false,
+                    ) {
+                        DetailsList(activityViewModel.detailsViewModel, itemViewComposer, columns)
+                    }
                 }
             }
         }
