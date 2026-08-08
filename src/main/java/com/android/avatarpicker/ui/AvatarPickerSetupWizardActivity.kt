@@ -19,10 +19,12 @@ package com.android.avatarpicker.ui
 import kotlin.collections.filterNot
 import kotlin.collections.map
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.DisplayMetrics
 import android.view.View
 import android.widget.ScrollView
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +54,7 @@ import com.google.android.setupcompat.template.FooterButton
 import com.google.android.setupcompat.template.FooterButton.ButtonType
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper
 import com.google.android.setupdesign.GlifLayout
+import com.google.android.setupdesign.template.FloatingBackButtonMixin
 import com.google.android.setupdesign.util.ThemeHelper
 import androidx.compose.foundation.layout.heightIn
 import com.android.avatarpicker.ui.theme.AvatarPickerTheme
@@ -74,6 +77,20 @@ class AvatarPickerSetupWizardActivity : AppCompatActivity() {
         scrollView?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
 
         val mixin: FooterBarMixin = layout.getMixin(FooterBarMixin::class.java)
+
+        // Intercept back button / gesture to tag intentional cancellation
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    sendIntentionalCancelAndFinish()
+                }
+            },
+        )
+
+        layout.getMixin(FloatingBackButtonMixin::class.java)?.setOnBackPressedCallback {
+            sendIntentionalCancelAndFinish()
+        }
 
         val primaryButton: FooterButton = FooterButton.Builder(this)
             .setText(R.string.next)
@@ -151,8 +168,22 @@ class AvatarPickerSetupWizardActivity : AppCompatActivity() {
         }
     }
 
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        sendIntentionalCancelAndFinish()
+    }
+
     private fun onNextButtonClicked(view: View) {
         setResultAndFinish(activityViewModel.resultHandler)
+    }
+
+    /** Call this when user taps a back navigation icon, footer cancel button, or back key. */
+    private fun sendIntentionalCancelAndFinish() {
+        val resultIntent = Intent().apply {
+            putExtra(EXTRA_INTENTIONALLY_CANCELLED, true)
+        }
+        setResult(RESULT_CANCELED, resultIntent)
+        finish()
     }
 
     private fun setResultAndFinish(resultHandler: ResultHandler) {
@@ -160,5 +191,13 @@ class AvatarPickerSetupWizardActivity : AppCompatActivity() {
         resultHandler.unselect()
         setResult(RESULT_OK, result)
         finish()
+    }
+
+    companion object {
+        /**
+         * Extra boolean indicating whether RESULT_CANCELED was triggered by explicit user action.
+         * If absent or false, SetupWizard treats the result as a crash/unintentional failure.
+         */
+        const val EXTRA_INTENTIONALLY_CANCELLED = "intentionally_canceled"
     }
 }
